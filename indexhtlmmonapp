@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faux live avec des bots (18+)</title>
+<style>
+:root{--fond:#fff6fa;--texte:#2a1830;--carte:#fff;--degrade:linear-gradient(135deg,#ff5f8f,#8b4dff);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fond:#120a17;--texte:#fbeefa;--carte:#251630;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--texte);font:15px system-ui,sans-serif}
+body{display:flex;flex-direction:column;max-width:520px;margin:auto}
+section{flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:10px}
+[hidden]{display:none!important}
+.fil{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.m{padding:8px 13px;border-radius:18px;background:var(--carte);align-self:flex-start;max-width:85%;overflow-wrap:anywhere;box-shadow:0 2px 8px #0002;animation:arrive .25s}
+.moi{align-self:flex-end;background:var(--degrade);color:#fff}
+.fil img{max-width:75%;border-radius:18px;flex-shrink:0}
+.barre{display:flex;gap:8px;align-items:center}
+button,label{border:0;border-radius:30px;padding:11px 17px;background:var(--degrade);color:#fff;font:600 15px system-ui,sans-serif;text-align:center;cursor:pointer}
+input[type=file]{display:none}
+input{flex:1;min-width:0;border:0;border-radius:30px;padding:12px 16px;background:var(--carte);color:var(--texte);font:inherit}
+nav{order:9;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1}
+#live{position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,#3b1250,#a3265b);justify-content:flex-end}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#live>*:not(#cam):not(.coeur){position:relative;z-index:1;text-shadow:0 1px 3px #000a}
+#haut{margin-bottom:auto;display:flex;gap:6px;flex-wrap:wrap}
+#haut>*,#badge{background:#0007;border-radius:20px;padding:5px 11px;align-self:flex-start;font-size:13px}
+#direct{background:#e8174a}
+#camera{align-self:center}
+#live .fil{flex:none;height:35%;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+#live .m{background:#0007;color:#fff;font-size:14px}
+#live .moi{background:var(--degrade)}
+#live input{background:#0008;color:#fff}
+.coeur{position:absolute;right:18px;bottom:70px;font-size:28px;pointer-events:none;z-index:1;animation:monte 2s ease-out forwards}
+#age{justify-content:center;align-items:center;text-align:center;font-size:18px}
+@keyframes monte{to{transform:translate(-30px,-260px) scale(1.4);opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+/* habillage premium */
+body{background:radial-gradient(circle at 10% 0,#ff5f8f55,transparent 45%),radial-gradient(circle at 100% 60%,#8b4dff55,transparent 50%),var(--fond)}
+button,label{box-shadow:0 6px 20px #b13cc055,inset 0 1px 0 #fff5;transition:transform .15s}
+button:active,label:active{transform:scale(.94)}
+nav{margin:0 10px 10px;border-radius:40px;background:#8b4dff22;backdrop-filter:blur(14px);padding:7px}
+nav button{background:none;box-shadow:none;color:var(--texte);padding:9px 4px;font-size:13px}
+nav button.actif{background:var(--degrade);color:#fff;box-shadow:0 4px 16px #ff5f8f88}
+.m{border:1px solid #ffffff22;backdrop-filter:blur(10px)}
+.m[data-i]::before{content:attr(data-i);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:7px;border-radius:50%;background:hsl(var(--h) 80% 55%);color:#fff;font-weight:700;font-size:12px;vertical-align:middle;box-shadow:0 0 0 2px #fff8}
+.fil img{box-shadow:0 10px 30px #0004;border:3px solid #fff3}
+#live{margin:8px 8px 0;border-radius:28px;background:linear-gradient(130deg,#2b0a45,#8b1e6d,#ff5f8f,#4b1d9e);background-size:300% 300%;animation:aurore 12s ease infinite;box-shadow:0 12px 40px #8b4dff66}
+#haut>*,#badge{backdrop-filter:blur(8px);border:1px solid #fff3}
+#direct{animation:pouls 1.4s infinite}
+#badge{background:linear-gradient(90deg,#b8860b,#ffcf5c);font-weight:700}
+#age h1{font-size:42px;margin:0;background:var(--degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+#age .logo{font-size:80px;animation:flotte 3s ease-in-out infinite}
+@keyframes aurore{50%{background-position:100% 100%}}
+@keyframes pouls{50%{box-shadow:0 0 16px #ff2d60}}
+@keyframes flotte{50%{transform:translateY(-12px)}}
+.post{flex-shrink:0;background:var(--carte);border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px #0003}
+.post img{max-width:100%;width:100%;border-radius:16px}
+.post .like{background:none;box-shadow:none;color:var(--texte);padding:4px 6px;font-size:18px}
+.post input{background:#8b4dff22}
+/* habillage v3 */
+:root{--degrade:linear-gradient(135deg,#ff9a5a,#ff3f8e 45%,#8b4dff)}
+body{font-family:"Avenir Next",ui-rounded,"Segoe UI",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 2px;font-size:26px;font-weight:800}
+header span:first-child{background:var(--degrade);-webkit-background-clip:text;background-clip:text;color:transparent}
+#mur,#murbots,#mp{animation:arrive .35s}
+#mur>label,#mp>label{padding:15px;border:2px dashed #fff9;border-radius:22px}
+#filmur:empty::after,#filbots:empty::after{content:"✨ Rien ici pour l’instant";margin:auto;font-size:18px;opacity:.6}
+.post{padding:12px;border-radius:28px;border:2px solid transparent;background:linear-gradient(var(--carte),var(--carte)) padding-box,var(--degrade) border-box}
+.post .coms div{padding:3px 0}
+.post .like b{display:inline-block;font-size:24px;transition:transform .2s}
+.post .like:active b{transform:scale(1.7)}
+#age{background:radial-gradient(circle,#ff3f8e33,transparent 65%)}
+#age button{font-size:18px;padding:17px 34px;animation:halo 2s infinite}
+#camera{padding:15px 24px;animation:halo 2s infinite}
+#live::before{content:"✦ · ˚ ✧ · ✦ ˚ ✧";position:absolute;top:30%;width:100%;text-align:center;font-size:34px;letter-spacing:8px;animation:flotte 4s ease-in-out infinite}
+@keyframes halo{50%{box-shadow:0 0 34px #ff3f8ecc}}
+#champs textarea{width:100%;min-height:96px;flex-shrink:0;border:2px solid #8b4dff66;border-radius:18px;padding:12px;background:var(--carte);color:var(--texte);font:inherit}
+header button{padding:8px 12px;font-size:18px}
+#vitrine{margin:6px 12px;padding:10px;border-radius:20px;background:var(--carte);display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;animation:arrive .3s}
+#vitrine .ferme{opacity:.4}
+#mur{overflow-y:auto}
+#mur #filmur{flex:none;overflow:visible}
+#profil{display:flex;gap:12px;align-items:center;flex-shrink:0}
+#avatar{width:78px;height:78px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;padding:0;background-size:cover;background-position:center}
+#profil>div{flex:1;min-width:0}
+#certif{display:grid;place-items:center;width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#1d9bf0;color:#fff;font-weight:800}
+#stats{display:flex;justify-content:space-around;text-align:center;margin-top:8px;font-size:12px}
+#stats b{display:block;font-size:17px}
+.post video{width:100%;border-radius:16px}
+</style>
+</head>
+<body>
+<header><span>Mon Live</span><span><button id="trophees" aria-label="Mes récompenses">🏆</button> <button id="theme" aria-label="Changer les couleurs">🎨</button></span></header>
+<div id="vitrine" hidden></div>
+<section id="age" style="justify-content:center;align-items:center">
+  <div class="logo">💜</div>
+  <h1>Mon Live</h1>
+  <p>Réservé aux adultes. Tous les spectateurs sont des bots.</p>
+  <button id="ok">J’ai 18 ans ou plus</button>
+</section>
+
+<nav id="menu" hidden>
+  <button data-p="mur">🖼️ Mur</button><button data-p="live">🎥 Live</button><button data-p="phrases">✏️ Phrases</button><button data-p="mp">💌 Privé</button>
+</nav>
+
+<section id="mur" hidden>
+  <div id="profil">
+    <label id="avatar">📷<input type="file" id="pdp" accept="image/*"></label>
+    <div><div class="barre"><input id="pseudo" placeholder="Mon pseudo"><span id="certif" hidden>✔</span></div>
+    <div id="stats"><span><b id="pAbo">0</b>abonnés</span><span><b id="pSuivis">0</b>suivis</span><span><b id="pLikes">0</b>j’aime</span></div></div>
+  </div>
+  <label>📸 Poster une photo ou une vidéo <input type="file" id="poster" accept="image/*,video/*"></label>
+  <label>🎁 Photos que les bots pourront envoyer <input type="file" id="stock" accept="image/*" multiple></label>
+  <div id="filmur" class="fil"></div>
+</section>
+
+<section id="murbots" hidden>
+  <div id="filbots" class="fil"></div>
+</section>
+
+<section id="phrases" hidden>
+  <div>Écris ou dicte tes phrases. Elles sont séparées après chaque point, ? ou !, et enregistrées automatiquement.</div>
+  <div id="champs" class="fil"></div>
+</section>
+
+<section id="live" hidden>
+  <video id="cam" autoplay playsinline muted></video>
+  <div id="haut"><span id="direct">● EN DIRECT (bots)</span><span>👀 <span id="vus">0</span></span><span>⭐ <span id="abo">0</span> abonnés</span><span>❤ <span id="coeurs">0</span></span></div>
+  <div id="badge">🏆 Pas encore de récompense</div>
+  <button id="camera">🎥 Activer ma caméra (pour moi seule)</button>
+  <div id="fil" class="fil"></div>
+  <div class="barre">
+    <input id="texte" placeholder="Parle à tes bots">
+    <button id="envoyer">Envoyer</button>
+        <button id="pause">Pause</button>
+  </div>
+</section>
+
+<section id="mp" hidden>
+  <div class="barre"><button id="autre">Autre bot</button><b id="nom"></b></div>
+  <div id="filmp" class="fil"></div>
+  <div id="boite" class="barre" style="overflow-x:auto;flex-shrink:0"></div>
+  <button id="suivre">➕ Suivre</button>
+  <button id="appel">📞 Appeler</button>
+  <div id="etat" hidden></div><div id="tmp" hidden></div>
+  <label>📷 Envoyer une photo <input type="file" id="photomp" accept="image/*"></label>
+  <div class="barre"><input id="textemp" placeholder="Message privé"><button id="envmp">Envoyer</button></div>
+</section>
+
+<script>
+// ===== TES PHRASES : une par ligne, entre les ` ` =====
+const lignes = t => t.split(/\n|(?<=[.!?…])\s+/).map(x => x.trim()).filter(Boolean);
+const COMMENTAIRES = lignes(`
+[tes commentaires ici]
+`);
+const REPONSES = lignes(`
+[tes réponses en public ici]
+`);
+const PRIVE = lignes(`
+[tes réponses en privé ici]
+`);
+const POSTS_BOTS = lignes(`
+[ce que les bots postent sur leur mur]
+`);
+const DEBUT_LIVE = lignes(`
+[quand tu lances le live]
+`);
+const NOUVELLE_PHOTO = lignes(`
+[quand tu postes sur le mur]
+`);
+const NOUVELLE_RECOMPENSE = lignes(`
+[quand tu gagnes une récompense]
+`);
+// ======================================================
+function reagir(fil, liste) {
+  for (let n = 1; n <= 3; n++) setTimeout(() => bulle(fil, hasard(liste), false, hasard(BOTS)), n * 600);
+}
+let palier = "";
+const PRENOMS = "Alex Lucas Enzo Mehdi Tom Hugo Nathan Yanis Théo Rayan Louis Adam Noah Jules Sofiane Kevin Maxime Dylan Bilal Antoine Karim Mathis Sacha Ilyes Nolan Axel Marco Diego Samir Victor".split(" ");
+const FINS = ["", "_off", "13e", "_du_93", "75", "_boss", "x", "_lyon", "_59"];
+const BOTS = PRENOMS.flatMap(p => FINS.map(f => p + f));
+const PALIERS = [[5,"🌱 Premiers fans"],[10,"✨ Étoile montante"],[25,"🌟 Star du live"],[50,"👑 Reine du live"],[75,"💎 Diamant"],[100,"🔥 Légende"],[150,"🚀 Phénomène"],[200,"🌙 Icône"],[300,"🏰 Impératrice"],[500,"🌌 Mythique"]];
+
+const $ = id => document.getElementById(id);
+const hasard = l => l[Math.floor(Math.random() * l.length)];
+let abo = 0, coeurs = 0, vus = 12, pause = false, actif = "";
+// Sauvegarde dans ton navigateur : les compteurs restent après fermeture
+try {
+  const m = JSON.parse(localStorage.getItem("monAppli"));
+  if (m) {
+    abo = Number(m.abo) || 0;
+    coeurs = Number(m.coeurs) || 0;
+    const d = PALIERS.filter(x => abo >= x[0]).pop();
+    if (d) { palier = d[1]; document.getElementById("badge").textContent = palier; }
+  }
+} catch (e) {}
+
+function bulle(fil, texte, moi, bot) {
+  const d = document.createElement("div");
+  d.className = moi ? "m moi" : "m";
+  d.textContent = bot ? bot + " : " + texte : texte;
+  if (bot) { d.dataset.bot = bot; d.dataset.i = bot[0]; d.style.setProperty("--h", [...bot].reduce((t, c) => t + c.charCodeAt(0) * 7, 0) % 360); }
+  $(fil).append(d);
+  while ($(fil).children.length > 80) $(fil).firstChild.remove();
+  $(fil).scrollTop = $(fil).scrollHeight;
+}
+function compter() {
+  try { localStorage.setItem("monAppli", JSON.stringify({ abo, coeurs })); } catch (e) {}
+  $("vus").textContent = vus;
+  $("abo").textContent = abo;
+  $("coeurs").textContent = coeurs;
+  const p = PALIERS.filter(x => abo >= x[0]).pop();
+  if (p && p[1] !== palier) {
+    palier = p[1];
+    $("badge").textContent = palier;
+    reagir("fil", NOUVELLE_RECOMPENSE);
+  }
+}
+function tour() {
+  if (!pause) {
+    bulle("fil", hasard(COMMENTAIRES), false, hasard(BOTS));
+    vus += Math.floor(Math.random() * 3);
+    coeurs += Math.floor(Math.random() * 15);
+    compter();
+    if (!$("live").hidden) {
+      const c = document.createElement("span");
+      c.className = "coeur";
+      c.textContent = hasard(["❤️","💜","💖","✨"]);
+      $("live").append(c);
+      setTimeout(() => c.remove(), 2000);
+    }
+  }
+  setTimeout(tour, 4000 + Math.random() * 3000);
+}
+function page(p) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("actif", b.dataset.p === p));
+  ["mur","live","murbots","phrases","mp"].forEach(x => $(x).hidden = x !== p);
+  if (p === "murbots" && !$("filbots").children.length) for (let n = 0; n < 3; n++) posterBot();
+  if (p === "mp" && !actif) ouvrir(hasard(BOTS));
+}
+function posterBot() {
+  bulle("filbots", hasard(POSTS_BOTS), false, hasard(BOTS));
+  if (stock.length) image("filbots", hasard(stock));
+}
+function ouvrir(bot) {
+  if (actif) conv[actif] = $("filmp").innerHTML;
+  actif = bot;
+  $("nom").textContent = bot;
+  $("filmp").innerHTML = conv[bot] || "";
+  page("mp");
+}
+// Les photos restent dans la page : rien n’est envoyé sur internet
+let stock = [], conv = {};
+function image(fil, url, moi, bot) {
+  if (bot) bulle(fil, "📷 photo", false, bot);
+  const i = document.createElement("img");
+  i.src = url;
+  if (moi) i.className = "moi";
+  $(fil).append(i);
+  $(fil).scrollTop = $(fil).scrollHeight;
+}
+async function photo(champ, fil) {
+  const f = $(champ).files[0];
+  if (!f) return;
+  image(fil, await lire(f), true);
+  $(champ).value = "";
+  const bot = fil === "filmp" ? actif : hasard(BOTS);
+  setTimeout(() => {
+    if (fil === "filmp" && bot !== actif) return;
+    bulle(fil, hasard(fil === "filmp" ? PRIVE : COMMENTAIRES), false, bot);
+    if (stock.length) image(fil, hasard(stock), false, bot);
+  }, 900);
+}
+function envoyer(champ, fil, liste, bot) {
+  const t = $(champ).value.trim();
+  if (!t) return;
+  bulle(fil, t, true);
+  $(champ).value = "";
+  setTimeout(() => { if (fil === "fil" || bot === actif) bulle(fil, hasard(liste), false, bot); }, 800);
+}
+
+$("ok").onclick = () => { $("age").hidden = true; $("menu").hidden = false; page("live"); compter(); tour(); };
+$("envoyer").onclick = () => envoyer("texte", "fil", REPONSES, hasard(BOTS));
+$("envmp").onclick = () => envoyer("textemp", "filmp", PRIVE, actif);
+$("texte").onkeydown = e => { if (e.key === "Enter") $("envoyer").onclick(); };
+$("textemp").onkeydown = e => { if (e.key === "Enter") $("envmp").onclick(); };
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => page(b.dataset.p));
+$("autre").onclick = () => ouvrir(hasard(BOTS));
+$("poster").onchange = () => publier();
+$("photomp").onchange = () => photo("photomp", "filmp");
+$("stock").onchange = async () => { stock = await Promise.all([...$("stock").files].map(lire)); };
+$("camera").onclick = async () => {
+  const v = $("cam");
+  if (v.srcObject) { v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; $("camera").textContent = "🎥 Activer ma caméra (pour moi seule)"; return; }
+  try { v.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); reagir("fil", DEBUT_LIVE); $("camera").textContent = "Arrêter la caméra"; }
+  catch (e) { alert("Caméra indisponible ou refusée."); }
+};
+$("pause").onclick = () => { pause = !pause; $("pause").textContent = pause ? "Reprendre" : "Pause"; };
+
+// ===== SAUVEGARDE AUTOMATIQUE (photos et messages) =====
+function lire(fichier) {
+  return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(fichier); });
+}
+let base = null;
+function sauver() {
+  if (!base) return;
+  if (actif) conv[actif] = $("filmp").innerHTML;
+  base.transaction("d", "readwrite").objectStore("d")
+    .put({ mur: $("filmur").innerHTML, live: $("fil").innerHTML, bots: $("filbots").innerHTML, boite: $("boite").innerHTML, conv, actif, stock }, "tout");
+}
+try {
+  const ouverture = indexedDB.open("monAppli", 1);
+  ouverture.onupgradeneeded = () => ouverture.result.createObjectStore("d");
+  ouverture.onsuccess = () => {
+    const db = ouverture.result;
+    const q = db.transaction("d").objectStore("d").get("tout");
+    q.onsuccess = () => {
+      const m = q.result;
+      if (m) {
+        $("filmur").innerHTML = m.mur;
+        $("fil").innerHTML = m.live;
+        $("filbots").innerHTML = m.bots || "";
+        $("boite").innerHTML = m.boite || "";
+        conv = m.conv; actif = m.actif; stock = m.stock;
+        $("nom").textContent = actif;
+        $("filmp").innerHTML = conv[actif] || "";
+      }
+      base = db;
+      document.querySelectorAll("video[data-v]").forEach(v => {
+        const r = db.transaction("d").objectStore("d").get(v.dataset.v);
+        r.onsuccess = () => { if (r.result) v.src = URL.createObjectURL(r.result); };
+      });
+      setInterval(sauver, 2000);
+    };
+  };
+} catch (e) {}
+document.addEventListener("visibilitychange", sauver);
+document.addEventListener("click", e => {
+  const b = e.target.closest(".m[data-bot]");
+  if (b && b.parentElement.id !== "filmp") ouvrir(b.dataset.bot);
+});
+
+// ===== PHOTOS FAÇON ALBUM : j’aime et commentaires =====
+function commenter(post, nom, texte) {
+  const d = document.createElement("div"), b = document.createElement("b");
+  b.textContent = nom + " ";
+  d.append(b, texte);
+  post.querySelector(".coms").append(d);
+}
+function aimer(post, n) {
+  post.dataset.n = Number(post.dataset.n) + n;
+  post.querySelector(".like span").textContent = post.dataset.n + " j’aime";
+}
+async function publier() {
+  const f = $("poster").files[0];
+  if (!f) return;
+  const post = document.createElement("div");
+  post.className = "post";
+  post.dataset.n = 0;
+  post.innerHTML = '<img alt=""><div><button class="like"><b>🤍</b> <span>0 j’aime</span></button></div><button class="suppr">🗑️ Supprimer</button><div class="coms"></div><div class="barre"><input placeholder="Ajouter un commentaire"><button class="pub">Publier</button></div>';
+  if (f.type.startsWith("video")) {
+    const v = document.createElement("video");
+    v.controls = v.playsInline = true;
+    v.dataset.v = "v" + Date.now();
+    v.src = URL.createObjectURL(f);
+    post.querySelector("img").replaceWith(v);
+    if (base) base.transaction("d", "readwrite").objectStore("d").put(f, v.dataset.v);
+  } else post.querySelector("img").src = await lire(f);
+  $("filmur").prepend(post);
+  gagner(f.type.startsWith("video") ? 20 : 10);
+  $("poster").value = "";
+  for (let n = 1; n <= 3; n++) setTimeout(() => commenter(post, hasard(BOTS), hasard(NOUVELLE_PHOTO)), n * 4000);
+}
+setInterval(() => {
+  const posts = document.querySelectorAll(".post");
+  if (!posts.length || $("menu").hidden) return;
+  const post = hasard([...posts]);
+  aimer(post, 1);
+  if (Math.random() < 0.1) commenter(post, hasard(BOTS), hasard(NOUVELLE_PHOTO));
+}, 3000);
+document.addEventListener("click", e => {
+  const post = e.target.closest(".post");
+  if (!post) return;
+  const like = e.target.closest(".like");
+  if (like) {
+    const c = like.querySelector("b"), deja = c.textContent === "❤️";
+    c.textContent = deja ? "🤍" : "❤️";
+    aimer(post, deja ? -1 : 1);
+  }
+  if (e.target.closest(".pub")) {
+    const champ = post.querySelector("input");
+    if (champ.value.trim()) commenter(post, "Moi", champ.value.trim());
+    champ.value = "";
+  }
+});
+
+// ===== MESSAGES REÇUS =====
+function recevoir() {
+  if (!$("menu").hidden && !enAppel) {
+    const bot = hasard(BOTS), texte = hasard(PRIVE);
+    if (bot === actif) bulle("filmp", texte, false, bot);
+    else {
+      $("tmp").innerHTML = conv[bot] || "";
+      bulle("tmp", texte, false, bot);
+      conv[bot] = $("tmp").innerHTML;
+    }
+    if (stock.length && Math.random() < 0.3) {
+      const i = document.createElement("img");
+      i.src = hasard(stock);
+      if (bot === actif) $("filmp").append(i);
+      else conv[bot] += i.outerHTML;
+    }
+    [...$("boite").children].filter(b => b.dataset.de === bot).forEach(b => b.remove());
+    const b = document.createElement("button");
+    b.dataset.de = bot;
+    b.textContent = "💌 " + bot;
+    $("boite").prepend(b);
+    while ($("boite").children.length > 8) $("boite").lastChild.remove();
+  }
+  setTimeout(recevoir, 40000 + Math.random() * 30000);
+}
+setTimeout(recevoir, 8000);
+$("boite").onclick = e => { const b = e.target.closest("button"); if (b && !enAppel) ouvrir(b.dataset.de); };
+
+// ===== APPELS VOCAUX (le micro mesure seulement le volume, rien n’est enregistré) =====
+let enAppel = false, micro, son, boucle;
+function parler() {
+  const texte = hasard(PRIVE);
+  bulle("filmp", texte, false, actif);
+  const voix = new SpeechSynthesisUtterance(texte);
+  voix.lang = "fr-FR";
+  voix.pitch = 0.8;
+  speechSynthesis.speak(voix);
+}
+function raccrocher() {
+  enAppel = false;
+  clearInterval(boucle);
+  speechSynthesis.cancel();
+  if (micro) micro.getTracks().forEach(t => t.stop());
+  if (son) son.close();
+  micro = son = null;
+  $("etat").hidden = true;
+  $("appel").textContent = "📞 Appeler";
+}
+$("appel").onclick = async () => {
+  if (enAppel) return raccrocher();
+  enAppel = true;
+  $("appel").textContent = "📵 Raccrocher";
+  $("etat").hidden = false;
+  $("etat").textContent = "En appel avec " + actif;
+  parler();
+  try {
+    const flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (!enAppel) return flux.getTracks().forEach(t => t.stop());
+    micro = flux;
+    son = new AudioContext();
+    const a = son.createAnalyser(), d = new Uint8Array(a.fftSize);
+    son.createMediaStreamSource(micro).connect(a);
+    let aParle = false, silence = 0;
+    boucle = setInterval(() => {
+      if (speechSynthesis.speaking) return;
+      a.getByteTimeDomainData(d);
+      const fort = d.some(v => Math.abs(v - 128) > 12);
+      if (fort) { aParle = true; silence = 0; }
+      else if (aParle && ++silence > 6) { aParle = false; parler(); }
+    }, 200);
+  } catch (e) { $("etat").textContent = "Micro indisponible ou refusé."; }
+};
+document.addEventListener("click", e => {
+  if (enAppel && e.target.closest("nav button, #autre")) raccrocher();
+}, true);
+
+// ===== MES PHRASES, modifiables dans l’appli =====
+[["Commentaires du live", COMMENTAIRES], ["Réponses en public", REPONSES], ["Messages privés et appels", PRIVE],
+ ["Début du live", DEBUT_LIVE], ["Commentaires de mes photos", NOUVELLE_PHOTO], ["Nouvelle récompense", NOUVELLE_RECOMPENSE]
+].forEach(([titre, liste], n) => {
+  const t = document.createElement("textarea"), h = document.createElement("b");
+  h.textContent = titre;
+  try {
+    const garde = localStorage.getItem("phrases" + n);
+    if (garde && lignes(garde).length) liste.splice(0, liste.length, ...lignes(garde));
+  } catch (e) {}
+  t.value = liste.join("\n");
+  t.oninput = () => {
+    if (lignes(t.value).length) liste.splice(0, liste.length, ...lignes(t.value));
+    try { localStorage.setItem("phrases" + n, t.value); } catch (e) {}
+  };
+  $("champs").append(h, t);
+});
+
+// ===== COULEURS ET VITRINE DES RÉCOMPENSES =====
+const THEMES = ["#ff9a5a,#ff3f8e 45%,#8b4dff", "#2dd4bf,#3b82f6,#7c3aed", "#f6c453,#e8467c,#7a1f5c", "#ff5f6d,#b3124b,#2b0a2f"];
+let theme = 0;
+try { theme = Number(localStorage.getItem("theme")) || 0; } catch (e) {}
+function peindre() {
+  document.documentElement.style.setProperty("--degrade", "linear-gradient(135deg," + THEMES[theme % THEMES.length] + ")");
+  try { localStorage.setItem("theme", theme); } catch (e) {}
+}
+peindre();
+$("theme").onclick = () => { theme = (theme + 1) % THEMES.length; peindre(); };
+$("trophees").onclick = () => {
+  $("vitrine").hidden = !$("vitrine").hidden;
+  $("vitrine").textContent = "";
+  PALIERS.forEach(([n, nom]) => {
+    const d = document.createElement("div");
+    d.className = abo >= n ? "" : "ferme";
+    d.textContent = abo >= n ? nom : "🔒 " + n + " abonnés";
+    $("vitrine").append(d);
+  });
+};
+
+// ===== MON PROFIL =====
+const CERTIFICATION = 1000; // abonnés nécessaires
+const court = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
+let profil = { pseudo: "", pdp: "", suivis: [] };
+try { Object.assign(profil, JSON.parse(localStorage.getItem("profil")) || {}); } catch (e) {}
+const garder = () => { try { localStorage.setItem("profil", JSON.stringify(profil)); } catch (e) {} };
+function majProfil() {
+  $("pAbo").textContent = court.format(abo);
+  $("pSuivis").textContent = court.format(profil.suivis.length);
+  $("pLikes").textContent = court.format([...document.querySelectorAll(".post")].reduce((t, p) => t + Number(p.dataset.n), 0));
+  $("certif").hidden = abo < CERTIFICATION;
+  $("suivre").textContent = profil.suivis.includes(actif) ? "✅ Suivi" : "➕ Suivre";
+  if (profil.pdp) { $("avatar").style.backgroundImage = "url(" + profil.pdp + ")"; $("avatar").firstChild.textContent = ""; }
+}
+$("pseudo").value = profil.pseudo;
+$("pseudo").oninput = () => { profil.pseudo = $("pseudo").value; garder(); };
+$("pdp").onchange = async () => {
+  const f = $("pdp").files[0];
+  if (!f) return;
+  const img = new Image();
+  img.src = await lire(f);
+  await img.decode();
+  const c = document.createElement("canvas"), m = Math.min(img.width, img.height);
+  c.width = c.height = 200;
+  c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 200, 200);
+  profil.pdp = c.toDataURL("image/jpeg", 0.85);
+  garder();
+  majProfil();
+};
+$("suivre").onclick = () => {
+  profil.suivis = profil.suivis.includes(actif) ? profil.suivis.filter(b => b !== actif) : [...profil.suivis, actif];
+  garder();
+  majProfil();
+};
+majProfil();
+setInterval(majProfil, 500);
+
+// ===== ABONNÉS GAGNÉS GRÂCE À TON CONTENU (pas avec le temps) =====
+let aGagner = 0;
+try { aGagner = Number(localStorage.getItem("aGagner")) || 0; } catch (e) {}
+function gagner(n) {
+  aGagner += n;
+  try { localStorage.setItem("aGagner", aGagner); } catch (e) {}
+}
+setInterval(() => {
+  if (!aGagner || $("menu").hidden) return;
+  const n = Math.min(aGagner, Math.ceil(aGagner / 10));
+  abo += n;
+  gagner(-n);
+  compter();
+}, 1000);
+// Un live (caméra allumée au moins 1 minute) : +15 abonnés
+let dureeLive = 0;
+setInterval(() => {
+  if (!$("cam").srcObject) dureeLive = 0;
+  else if (++dureeLive === 60) gagner(15);
+}, 1000);
+
+// ===== CODE SECRET, SUPPRESSION ET EFFACEMENT =====
+const pin = document.createElement("input");
+pin.type = "password";
+pin.inputMode = "numeric";
+pin.style.flex = "none";
+let secret = "";
+try { secret = localStorage.getItem("pin") || ""; } catch (e) {}
+pin.placeholder = secret ? "Ton code secret" : "Choisis un code (facultatif)";
+$("ok").before(pin);
+const entrer = $("ok").onclick;
+$("ok").onclick = () => {
+  if (secret && pin.value !== secret) { pin.value = ""; pin.placeholder = "Code incorrect"; return; }
+  if (!secret && pin.value) { secret = pin.value; try { localStorage.setItem("pin", secret); } catch (e) {} }
+  entrer();
+};
+const effacer = document.createElement("button");
+effacer.textContent = "🗑️ Tout effacer";
+$("mur").append(effacer);
+// deux touches pour confirmer
+function confirmer(bouton, action) {
+  if (bouton.dataset.sur) return action();
+  const avant = bouton.textContent;
+  bouton.dataset.sur = 1;
+  bouton.textContent = "Toucher encore pour confirmer";
+  setTimeout(() => { delete bouton.dataset.sur; bouton.textContent = avant; }, 3000);
+}
+effacer.onclick = () => confirmer(effacer, () => {
+  const fin = () => location.reload();
+  try { localStorage.clear(); } catch (e) {}
+  if (!base) return fin();
+  const t = base.transaction("d", "readwrite");
+  t.objectStore("d").clear();
+  base = null;
+  t.oncomplete = fin;
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest(".suppr");
+  if (!b) return;
+  confirmer(b, () => {
+    const post = b.closest(".post"), v = post.querySelector("video");
+    if (v && base) base.transaction("d", "readwrite").objectStore("d").delete(v.dataset.v);
+    post.remove();
+    sauver();
+  });
+});
+</script>
+</body>
+</html>
